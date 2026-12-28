@@ -20,13 +20,6 @@ class GameOverDialog(Gtk.Window):
         )
         self.add_css_class("dialog-window")
 
-        header_bar = Gtk.HeaderBar()
-        header_bar.set_show_title_buttons(True)
-        title_lbl = Gtk.Label(label="Oyun Bitti")
-        title_lbl.add_css_class("title")
-        header_bar.set_title_widget(title_lbl)
-        self.set_titlebar(header_bar)
-
         container = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=18)
         container.add_css_class("gameover-container")
         container.set_margin_top(16)

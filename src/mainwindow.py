@@ -93,40 +93,18 @@ class MainWindow(Gtk.ApplicationWindow):
 
         self.base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         self.load_stylesheet()
-        self.setup_icon()
 
         # Engine & Timer state
         self.engine = GameEngine()
         self.timer_source_id = None
+        self.total_timer_source_id = None
+        self.remaining_total_seconds = 0
         self.remaining_time = 0
         self.max_time_ticks = 50
         self.new_game_window = None
 
-        # HeaderBar with "Yeni Oyun" button and Menu
-        header_bar = Gtk.HeaderBar()
-        header_bar.set_show_title_buttons(True)
-        title_lbl = Gtk.Label(label="Ritmik Saymalar Sor")
-        title_lbl.add_css_class("title")
-        header_bar.set_title_widget(title_lbl)
-
-        self.btn_new_game = Gtk.Button(label="Yeni Oyun")
-        self.btn_new_game.add_css_class("new-game-header-btn")
-        self.btn_new_game.connect("clicked", lambda _btn: self.open_new_game_window())
-        header_bar.pack_start(self.btn_new_game)
-
-        # Menu model for standard desktop compatibility
-        menu = Gio.Menu()
-        menu.append("Yeni Oyun", "win.new_game")
-        menu_btn = Gtk.MenuButton()
-        menu_btn.set_icon_name("open-menu-symbolic")
-        menu_btn.set_menu_model(menu)
-        header_bar.pack_end(menu_btn)
-
-        new_game_action = Gio.SimpleAction.new("new_game", None)
-        new_game_action.connect("activate", lambda _action, _param: self.open_new_game_window())
-        self.add_action(new_game_action)
-
-        self.set_titlebar(header_bar)
+        # Baslik cubugu GTK'nin kendi varsayilani: baslik + simge/tam ekran/kapat
+        # (ozel HeaderBar kaldirildi; baslik ve "Yeni Oyun" tekrarini onler)
 
         # Main vertical layout
         main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
@@ -136,21 +114,67 @@ class MainWindow(Gtk.ApplicationWindow):
         main_box.set_margin_end(30)
         self.set_child(main_box)
 
-        # Top status bar: [Error Label] --- [Score Label] --- [Step Label]
+        # Top status bar: [Yeni Oyun] [Error Label] --- [Score Label] --- [Step Label]
         top_box = Gtk.CenterBox()
         top_box.set_hexpand(True)
 
+        start_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+        start_box.set_valign(Gtk.Align.CENTER)
+
+        self.btn_new_game_content = Gtk.Button(label="Yeni Oyun")
+        self.btn_new_game_content.add_css_class("new-game-header-btn")
+        self.btn_new_game_content.add_css_class("new-game-content-btn")
+        self.btn_new_game_content.connect("clicked", lambda _btn: self.open_new_game_window())
+        start_box.append(self.btn_new_game_content)
+
         self.error_label = Gtk.Label(label="? / ?")
         self.error_label.add_css_class("error-badge")
-        top_box.set_start_widget(self.error_label)
+        start_box.append(self.error_label)
 
         self.score_label = Gtk.Label(label="Skor: ?")
         self.score_label.add_css_class("score-badge")
-        top_box.set_center_widget(self.score_label)
+        start_box.append(self.score_label)
+
+        self.total_time_label = Gtk.Label(label="")
+        self.total_time_label.add_css_class("score-badge")
+        self.total_time_label.set_visible(False)
+        start_box.append(self.total_time_label)
+
+        top_box.set_start_widget(start_box)
 
         self.step_label = Gtk.Label(label="?")
         self.step_label.add_css_class("step-badge")
-        top_box.set_end_widget(self.step_label)
+
+        # Tam ekranda (GTK baslik cubugunu gizler) gorunen pencere dugmeleri
+        end_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        end_box.set_valign(Gtk.Align.CENTER)
+        end_box.append(self.step_label)
+
+        self.btn_fs_min = Gtk.Button()
+        self.btn_fs_min.set_icon_name("window-minimize-symbolic")
+        self.btn_fs_min.set_tooltip_text("Simge Durumuna Küçült")
+        self.btn_fs_min.add_css_class("window-ctl-btn")
+        self.btn_fs_min.connect("clicked", lambda _b: self.minimize())
+        end_box.append(self.btn_fs_min)
+
+        self.btn_fs_restore = Gtk.Button()
+        self.btn_fs_restore.set_icon_name("window-restore-symbolic")
+        self.btn_fs_restore.set_tooltip_text("Tam Ekrandan Çık")
+        self.btn_fs_restore.add_css_class("window-ctl-btn")
+        self.btn_fs_restore.connect("clicked", lambda _b: self.unfullscreen())
+        end_box.append(self.btn_fs_restore)
+
+        self.btn_fs_close = Gtk.Button()
+        self.btn_fs_close.set_icon_name("window-close-symbolic")
+        self.btn_fs_close.set_tooltip_text("Kapat")
+        self.btn_fs_close.add_css_class("window-ctl-btn")
+        self.btn_fs_close.add_css_class("window-close-btn")
+        self.btn_fs_close.connect("clicked", lambda _b: self.close())
+        end_box.append(self.btn_fs_close)
+
+        self.fs_controls = end_box
+        end_box.set_visible(False)
+        top_box.set_end_widget(end_box)
 
         main_box.append(top_box)
 
@@ -195,10 +219,37 @@ class MainWindow(Gtk.ApplicationWindow):
         # Center window when realized/mapped (supported on X11 / Pardus ETAP XFCE)
         self.connect("map", self.on_window_map)
 
+        # F11 ile tam ekran ac/kapa
+        key_controller = Gtk.EventControllerKey()
+        key_controller.connect("key-pressed", self.on_key_pressed)
+        self.add_controller(key_controller)
+
+        # Tam ekran durumu degisince pencere dugmelerini goster/gizle
+        self.connect("notify::fullscreened", lambda *_a: GLib.idle_add(self.update_fs_controls))
+        self.update_fs_controls()
+
+    def update_fs_controls(self):
+        self.fs_controls.set_visible(self.is_fullscreen())
+        return GLib.SOURCE_REMOVE
+
+    def on_key_pressed(self, _controller, keyval, _keycode, _state):
+        if keyval == Gdk.KEY_F11:
+            if self.is_fullscreen():
+                self.unfullscreen()
+            else:
+                self.fullscreen()
+            GLib.idle_add(self.update_fs_controls)
+            return True
+        return False
+
     def on_window_map(self, _widget):
+        if self.is_fullscreen():
+            return
         GLib.idle_add(self.center_on_screen)
 
     def center_on_screen(self):
+        if self.is_fullscreen():
+            return GLib.SOURCE_REMOVE
         try:
             display = self.get_display()
             surface = self.get_surface()
@@ -248,27 +299,29 @@ class MainWindow(Gtk.ApplicationWindow):
                     Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
                 )
 
-    def setup_icon(self):
-        icon_dir = os.path.join(self.base_dir, "resources", "icons")
-        display = Gdk.Display.get_default()
-        if display is not None and os.path.isdir(icon_dir):
-            icon_theme = Gtk.IconTheme.get_for_display(display)
-            icon_theme.add_search_path(icon_dir)
-        self.set_icon_name("app_icon")
-
     def open_new_game_window(self):
         if self.new_game_window is not None:
             self.new_game_window.close()
+        if self.engine.is_active:
+            self.pause_timer()
         self.new_game_window = NewGameWindow(parent=self)
         self.new_game_window.connect("game-started", self.on_game_started)
+        self.new_game_window.connect("close-request", self.on_new_game_window_closed)
         self.new_game_window.present()
 
-    def on_game_started(self, _dialog, step, time_limit, max_errors):
-        self.start_new_game(step, time_limit, max_errors)
+    def on_new_game_window_closed(self, pencere):
+        if pencere is self.new_game_window:
+            self.new_game_window = None
+        self.resume_timer()
+        return False
 
-    def start_new_game(self, step, time_limit, max_errors):
+    def on_game_started(self, _dialog, step, time_limit, max_errors, start, total_time_limit=0, target_correct=0):
+        self.start_new_game(step, time_limit, max_errors, start, total_time_limit, target_correct)
+
+    def start_new_game(self, step, time_limit, max_errors, start=-1, total_time_limit=0, target_correct=0):
         self.stop_timer()
-        self.engine.start_game(step, time_limit, max_errors)
+        self.stop_total_timer()
+        self.engine.start_game(step, time_limit, max_errors, None if start < 0 else start, total_time_limit, target_correct)
         self.update_ui()
         if max_errors > 0:
             self.error_label.set_label(f"0 / {max_errors}")
@@ -277,13 +330,20 @@ class MainWindow(Gtk.ApplicationWindow):
             self.error_label.set_label("Hata: 0")
             self.error_label.set_visible(False)
 
-        self.score_label.set_label("Skor: 0")
+        self.update_score_label()
+        self.start_total_timer()
 
         if time_limit > 0:
             self.time_progress.set_visible(True)
             self.reset_timer()
         else:
             self.time_progress.set_visible(False)
+
+    def update_score_label(self):
+        if self.engine.target_correct > 0:
+            self.score_label.set_label(f"Skor: {self.engine.score} / {self.engine.target_correct}")
+        else:
+            self.score_label.set_label(f"Skor: {self.engine.score}")
 
     def update_ui(self):
         curr_num, options = self.engine.current_number, self.engine.options
@@ -310,8 +370,11 @@ class MainWindow(Gtk.ApplicationWindow):
 
         if correct:
             self.sound_correct.play()
-            self.score_label.set_label(f"Skor: {self.engine.score}")
+            self.update_score_label()
             self.update_ui()
+            if self.engine.target_correct > 0 and self.engine.score >= self.engine.target_correct:
+                self.game_over("Başarı sınırına ulaştın!")
+                return
             if self.engine.time_limit > 0:
                 self.reset_timer()
         else:
@@ -355,6 +418,26 @@ class MainWindow(Gtk.ApplicationWindow):
             GLib.source_remove(self.timer_source_id)
             self.timer_source_id = None
 
+    def pause_timer(self):
+        self.stop_timer()
+        self.stop_total_timer()
+
+    def resume_timer(self):
+        if (
+            self.engine.is_active
+            and self.engine.time_limit > 0
+            and self.timer_source_id is None
+            and self.remaining_time > 0
+        ):
+            self.timer_source_id = GLib.timeout_add(100, self.update_time_limit)
+        if (
+            self.engine.is_active
+            and self.engine.total_time_limit > 0
+            and self.total_timer_source_id is None
+            and self.remaining_total_seconds > 0
+        ):
+            self.total_timer_source_id = GLib.timeout_add(1000, self.update_total_time)
+
     def reset_timer(self):
         self.stop_timer()
         self.max_time_ticks = self.engine.time_limit * 10
@@ -377,6 +460,34 @@ class MainWindow(Gtk.ApplicationWindow):
 
         return GLib.SOURCE_CONTINUE
 
+    def stop_total_timer(self):
+        if self.total_timer_source_id is not None:
+            GLib.source_remove(self.total_timer_source_id)
+            self.total_timer_source_id = None
+
+    def start_total_timer(self):
+        self.stop_total_timer()
+        if self.engine.total_time_limit > 0:
+            self.remaining_total_seconds = self.engine.total_time_limit
+            self.total_time_label.set_label(f"Süre: {self.remaining_total_seconds} sn")
+            self.total_time_label.set_visible(True)
+            self.total_timer_source_id = GLib.timeout_add(1000, self.update_total_time)
+        else:
+            self.total_time_label.set_visible(False)
+
+    def update_total_time(self):
+        if not self.engine.is_active:
+            self.total_timer_source_id = None
+            return GLib.SOURCE_REMOVE
+        self.remaining_total_seconds -= 1
+        if self.remaining_total_seconds <= 0:
+            self.total_time_label.set_label("Süre: 0 sn")
+            self.total_timer_source_id = None
+            self.game_over("Süre doldu!")
+            return GLib.SOURCE_REMOVE
+        self.total_time_label.set_label(f"Süre: {self.remaining_total_seconds} sn")
+        return GLib.SOURCE_CONTINUE
+
     def reset_board_state(self):
         self.step_label.set_label("?")
         self.number_label.set_label("?")
@@ -386,6 +497,7 @@ class MainWindow(Gtk.ApplicationWindow):
         self.error_label.set_label("? / ?")
         self.error_label.set_visible(True)
         self.score_label.set_label("Skor: ?")
+        self.total_time_label.set_visible(False)
         self.time_progress.set_visible(True)
         self.time_progress.set_fraction(1.0)
         self.set_progress_color_class("progress-green")
@@ -393,6 +505,7 @@ class MainWindow(Gtk.ApplicationWindow):
     def game_over(self, message: str):
         self.engine.is_active = False
         self.stop_timer()
+        self.stop_total_timer()
 
         final_score = self.engine.score
         self.reset_board_state()

@@ -66,3 +66,11 @@ debian/tmp/
 ../*.tar.gz
 ../*.debian.tar.xz
 
+
+# Geçici çalışma alanı (betik + log)
+temp/
+
+# Claude Code yerel ayarları ve görev notları
+.claude/settings.local.json
+.claude/*-gorev.md
+.claude/gorev-*.md

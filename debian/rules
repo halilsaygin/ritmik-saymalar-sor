@@ -2,3 +2,10 @@
 
 %:
 	dh $@
+
+# dh_install dosya adını değiştiremez; ikon ve masaüstü dosyası paket adıyla kurulur
+override_dh_install:
+	dh_install
+	install -D -m644 ritmik-saymalar.desktop debian/ritmik-saymalar-sor/usr/share/applications/ritmik-saymalar-sor.desktop
+	install -D -m644 resources/icons/app_icon.png debian/ritmik-saymalar-sor/usr/share/pixmaps/ritmik-saymalar-sor.png
+	install -D -m644 resources/icons/app_icon.png debian/ritmik-saymalar-sor/usr/share/icons/hicolor/256x256/apps/ritmik-saymalar-sor.png

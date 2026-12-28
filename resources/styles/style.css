@@ -41,6 +41,12 @@ headerbar .title {
     background-color: #1750c7;
 }
 
+/* Ana ekran (tam ekran) icindeki Yeni Oyun dugmesi */
+.new-game-content-btn {
+    font-size: 18px;
+    padding: 10px 20px;
+}
+
 /* Status Badges (Error, Score, Step) */
 .error-badge {
     background-color: #fcebeb;
@@ -75,7 +81,7 @@ headerbar .title {
 /* Main Number Card */
 .number-card {
     color: #4c4f69;
-    font-size: 88px;
+    font-size: 160px;
     font-weight: bold;
     background-color: #e6e9ef;
     border-radius: 20px;
@@ -93,10 +99,10 @@ headerbar .title {
     border: 2px solid #dce0e8;
     border-radius: 16px;
     padding: 20px;
-    font-size: 28px;
+    font-size: 44px;
     font-weight: bold;
     min-width: 120px;
-    min-height: 80px;
+    min-height: 96px;
 }
 
 .option-btn:hover {
@@ -226,23 +232,26 @@ spinbutton button {
 }
 
 .start-btn {
-    background-image: linear-gradient(to right, #1e66f5, #7287fd);
-    color: #ffffff;
-    border: none;
+    background-image: none;
+    background-color: #dfe7fb;
+    color: #3f5ec9;
+    border: 1px solid #c7d4f4;
     border-radius: 12px;
     font-size: 18px;
     font-weight: bold;
-    padding: 12px 20px;
+    padding: 10px 24px;
     min-height: 48px;
 }
 
 .start-btn:hover {
-    background-image: linear-gradient(to right, #04a5e5, #1e66f5);
+    background-image: none;
+    background-color: #cfdcf8;
+    border-color: #b4c7f0;
 }
 
 .start-btn:active {
     background-image: none;
-    background-color: #1750c7;
+    background-color: #bfd0f5;
 }
 
 /* Game Over Dialog Styling */
@@ -320,4 +329,36 @@ spinbutton button {
 .again-btn:active {
     background-image: none;
     background-color: #1750c7;
+}
+
+/* Tam ekranda gorunen pencere dugmeleri (GTK simgeleriyle) */
+.window-ctl-btn {
+    min-width: 52px;
+    min-height: 52px;
+    padding: 0;
+    border-radius: 26px;
+    background-image: none;
+    background-color: #eef0ff;
+    color: #4c4f69;
+    border: 1px solid #dce0ff;
+}
+.window-ctl-btn:hover {
+    background-color: #dce0ff;
+}
+.window-ctl-btn:active {
+    background-color: #bcc0ff;
+}
+.window-ctl-btn image {
+    -gtk-icon-size: 22px;
+}
+.window-close-btn {
+    background-color: #fcebeb;
+    color: #d20f39;
+    border-color: #f9d6d6;
+}
+.window-close-btn:hover {
+    background-color: #f9d6d6;
+}
+.window-close-btn:active {
+    background-color: #f4b8b8;
 }

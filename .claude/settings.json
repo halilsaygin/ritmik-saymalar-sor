@@ -1,0 +1,25 @@
+{
+ "hooks": {
+  "PostToolUse": [
+   {
+    "matcher": "Edit|Write",
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python .claude/hooks/hizli_kontrol.py"
+     }
+    ]
+   }
+  ],
+  "Stop": [
+   {
+    "hooks": [
+     {
+      "type": "command",
+      "command": "python .claude/hooks/bitis_kontrol.py"
+     }
+    ]
+   }
+  ]
+ }
+}

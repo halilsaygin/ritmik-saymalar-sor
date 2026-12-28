@@ -1,7 +1,7 @@
 Source: ritmik-saymalar-sor
 Section: education
 Priority: optional
-Maintainer: halilsaygin <hllsygn357@hotmmail.com>
+Maintainer: halilsaygin <hllsygn357@hotmail.com>
 Build-Depends: debhelper-compat (= 13), python3-all
 Standards-Version: 4.6.2
 Homepage: https://github.com/halilsaygin/ritmik-saymalar-sor

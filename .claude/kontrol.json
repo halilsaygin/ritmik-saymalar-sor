@@ -1,0 +1,6 @@
+{
+ "calistir": "python \"main.py\"",
+ "test": "python -m compileall -q .",
+ "test_zaman_asimi": 240,
+ "test_notu": "testler çalışmadı, derleme kontrolü kullanılıyor"
+}

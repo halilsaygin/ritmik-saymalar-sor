@@ -10,17 +10,24 @@ class GameEngine:
         self.errors = 0
         self.max_errors = 3
         self.time_limit = 5
+        self.total_time_limit = 0
+        self.target_correct = 0
         self.is_active = False
 
-    def start_game(self, step, time_limit, max_errors):
+    def start_game(self, step, time_limit, max_errors, start=None, total_time_limit=0, target_correct=0):
         self.current_step = step
-        self.current_number = random.randint(1, 20)
+        if start is None:
+            self.current_number = random.randint(1, 20)
+        else:
+            self.current_number = start
         self.score = 0
         self.errors = 0
         self.is_active = True
         self.time_limit = time_limit
         self.max_errors = max_errors
-            
+        self.total_time_limit = total_time_limit
+        self.target_correct = target_correct
+
         self.generate_question()
 
     def generate_question(self):

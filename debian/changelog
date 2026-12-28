@@ -1,6 +1,48 @@
+ritmik-saymalar-sor (1.2.0) unstable; urgency=medium
+
+  * Başarı Sınırı eklendi: toplam oyun süresi (varsayılan 60 sn) ve son doğru
+    sınırı (varsayılan 100); kapatılınca sınırsız oyun.
+  * Başarı Sınırı ayarları "Bu ayarı varsayılan yap" ile kalıcı kaydedilebilir.
+  * Yeni Oyun ekranı yatay geniş düzene geçirildi; Başlat düğmesi küçültülüp
+    yumuşak renge alındı.
+  * Yeni Oyun penceresi açıkken oyun sayacı duraklar, vazgeçilince kaldığı
+    yerden devam eder.
+  * Ana ekran üst barı eşit aralıklı tek sıraya alındı; pencere ikonu kaldırıldı.
+
+ -- halilsaygin <hllsygn357@hotmail.com>  Mon, 28 Dec 2026 18:53:00 +0300
+
+ritmik-saymalar-sor (1.1.3) unstable; urgency=medium
+
+  * Ozellikle baslik cubugu ve "Yeni Oyun" dugmesinin ice ice tekrari duzeltildi:
+    uygulamanin kendi HeaderBar'i kaldirildi, GTK pencere baslik cubugu kullaniliyor.
+
+ -- halilsaygin <hllsygn357@hotmail.com>  Thu, 24 Dec 2026 12:45:00 +0300
+
+ritmik-saymalar-sor (1.1.2) unstable; urgency=medium
+
+  * Acilis ortada normal pencere; GTK pencere dugmeleri kullaniliyor.
+  * Tam ekranda sag ustte GTK simgeleriyle simge/tam ekran/kapat dugmeleri.
+
+ -- halilsaygin <hllsygn357@hotmail.com>  Thu, 24 Dec 2026 11:35:00 +0300
+
+ritmik-saymalar-sor (1.1.1) unstable; urgency=medium
+
+  * Tam ekranda da gorunen kendi kucult/kapat dugmeleri eklendi.
+
+ -- halilsaygin <hllsygn357@hotmail.com>  Thu, 24 Dec 2026 11:30:00 +0300
+
+ritmik-saymalar-sor (1.1.0) unstable; urgency=medium
+
+  * Tam ekran açılış ve F11 ile tam ekran aç/kapa eklendi.
+  * Ana ekran sayı fontları büyütüldü; Yeni Oyun düğmesi içeriğe taşındı.
+  * Sıfırdan başlayan ritmik sayma modu (başlangıç sayısı + rastgele seçeneği) eklendi.
+  * Paketleme: eski app_icon.png symlink temizlendi, ikon adları paket adıyla hizalandı.
+
+ -- halilsaygin <hllsygn357@hotmail.com>  Mon, 21 Dec 2026 11:30:00 +0300
+
 ritmik-saymalar-sor (1.0.0) unstable; urgency=medium
 
   * Pardus ETAP Linux için PyGTK4 (GTK4) ile yeniden tasarlandı.
   * Debian paket yapılandırması eklendi (Section: education).
 
- -- halilsaygin <hllsygn357@hotmmail.com>  Fri, 16 Oct 2026 12:00:00 +0300
+ -- halilsaygin <hllsygn357@hotmail.com>  Fri, 16 Oct 2026 12:00:00 +0300
